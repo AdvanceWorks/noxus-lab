@@ -36,3 +36,33 @@ jobs:
           ruff format --check .
       - name: test
         run: pytest
+
+  # Build the wheel + sdist on every PR/push and install the wheel in
+  # a clean venv. Catches packaging-time bugs (missing data files,
+  # broken entry points, sdist that doesn't restore the package) that
+  # `pip install -e` does not surface. The release workflow on tag
+  # push reuses the same `python -m build` + `twine check` sequence,
+  # so green CI here means green publish there.
+  package:
+    name: build + verify wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - name: build
+        run: |
+          python -m pip install --upgrade pip build twine
+          python -m build
+          twine check dist/*
+      - name: install wheel in a clean venv
+        run: |
+          python -m venv /tmp/verify
+          /tmp/verify/bin/pip install --upgrade pip
+          /tmp/verify/bin/pip install dist/*.whl
+      - name: import smoke test
+        run: |
+          /tmp/verify/bin/python -c "import noxuslab; print('noxuslab', noxuslab.__version__)"
+          /tmp/verify/bin/noxuslab --help > /dev/null

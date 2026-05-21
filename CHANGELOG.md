@@ -5,6 +5,24 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **PyPI distribution via Trusted Publishing.** The `release`
+  workflow now publishes `noxuslab` to PyPI on every `v*.*.*` tag
+  using GitHub OIDC (no long-lived API token in the repo) and writes
+  PEP 740 Sigstore attestations alongside each artifact. See
+  [`RELEASING.md`](RELEASING.md) for the one-time pypi.org setup and
+  the per-release runbook. Until the first publish lands, downstream
+  repos continue to pin via `git+https://.../noxus-lab.git@vX.Y.Z`.
+- **`RELEASING.md`** — one-time PyPI Trusted Publisher setup, the
+  per-release flow (bump → CHANGELOG → tag → verify), rollback
+  notes, and the post-publish downstream swap to a SemVer range.
+- **`ci.yml` `package` job.** Every PR and push builds the sdist +
+  wheel, runs `twine check`, installs the wheel into a clean
+  throwaway venv, then runs an `import noxuslab` smoke test plus
+  `noxuslab --help`. Catches packaging-time bugs (missing
+  `__init__.py`, bad `MANIFEST.in`, broken console_scripts) that a
+  `pip install -e .` would never surface.
+
 ## [0.14.0] - 2026-05-13
 
 ### Added

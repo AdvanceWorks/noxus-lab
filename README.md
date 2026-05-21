@@ -10,13 +10,21 @@ the terminal.
 
 ## install
 
-    pip install git+https://github.com/AdvanceWorks/noxus-lab.git@v0.12.0
+    pip install noxuslab
     noxuslab init my-noxus-project
     cd my-noxus-project
     noxuslab doctor
 
 The init wizard prompts for `NOXUS_API_KEY` and writes a chmod-600
 `.env`. Get the key at *Noxus UI → Settings → Workspace → API Keys*.
+
+Unreleased commits (between tags) are still installable directly
+from the git repo:
+
+    pip install git+https://github.com/AdvanceWorks/noxus-lab.git@<ref>
+
+where `<ref>` is a tag (`v0.15.0`), branch (`main`), or commit SHA.
+See [RELEASING.md](RELEASING.md) for the release flow.
 
 ## one cheat sheet
 
@@ -40,7 +48,7 @@ The init wizard prompts for `NOXUS_API_KEY` and writes a chmod-600
 | Open the local read-only dashboard    | `noxuslab portal`                         |
 | Diagnose env / network / SDK          | `noxuslab doctor`                         |
 | Serve as an MCP tool to your editor   | `noxuslab mcp serve`                      |
-| Upgrade the CLI                       | `pip install --upgrade git+https://github.com/AdvanceWorks/noxus-lab.git` |
+| Upgrade the CLI                       | `pip install --upgrade noxuslab`          |
 
 Full reference: [docs/cli.md](docs/cli.md). Concepts:
 [docs/concepts.md](docs/concepts.md). Renderer:

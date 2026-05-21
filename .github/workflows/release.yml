@@ -1,21 +1,40 @@
 name: release
 
-# Build artifacts and create a GitHub release on every vX.Y.Z tag.
-# PyPI publishing is intentionally NOT enabled — the project is not
-# registered on PyPI yet. To enable it later: configure trusted
-# publishing at https://pypi.org/manage/account/publishing/ and add a
-# pypa/gh-action-pypi-publish step to this workflow.
+# Triggered on every `v*` tag push. Builds the sdist + wheel, creates
+# a GitHub release with the artifacts attached, and publishes to PyPI
+# via Trusted Publishing (OIDC, no API token in the repo) with
+# Sigstore attestations enabled for supply-chain provenance.
+#
+# One-time setup before the first publish — see RELEASING.md:
+#   1. Register the `noxuslab` project name on PyPI (any maintainer
+#      account works).
+#   2. Configure a Trusted Publisher for this repository at
+#      https://pypi.org/manage/project/noxuslab/settings/publishing/
+#      with workflow=release.yml and environment=pypi.
+#   3. Create the `pypi` GitHub Environment under repo Settings →
+#      Environments (no secrets needed; OIDC handles the auth).
+#
+# After that, `git tag vX.Y.Z && git push --tags` is the whole
+# release dance.
 
 on:
   push:
     tags: ["v*"]
 
+# Two concurrent tag pushes must not race on the same PyPI version.
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
-  contents: write
+  contents: read
 
 jobs:
-  release:
+  build:
+    name: build sdist + wheel
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v6
         with:
@@ -23,9 +42,35 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
-      - run: |
+      - name: build
+        run: |
           python -m pip install --upgrade pip build
           python -m build
+      - name: check artifacts
+        run: |
+          python -m pip install --upgrade twine
+          twine check dist/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+          if-no-files-found: error
+          retention-days: 7
+
+  github_release:
+    name: github release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
       - name: gh release
         env:
           GH_TOKEN: ${{ github.token }}
@@ -34,3 +79,32 @@ jobs:
             --title "${GITHUB_REF_NAME}" \
             --generate-notes \
             dist/*
+
+  pypi_publish:
+    name: publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/noxuslab/
+    permissions:
+      # Trusted Publishing exchanges this OIDC token for a PyPI
+      # short-lived credential. No long-lived secret in the repo.
+      id-token: write
+      # Needed by the publish action to write Sigstore attestations
+      # (PEP 740) back to PyPI for supply-chain provenance.
+      attestations: write
+      contents: read
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          # Default verbose output makes incident triage easier.
+          verbose: true
+          # PEP 740 attestations: cryptographically bind the wheel to
+          # this exact workflow run + commit. Verifiable by consumers
+          # using sigstore tooling against the PyPI attestation API.
+          attestations: true

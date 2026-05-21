@@ -15,6 +15,12 @@ Everything pedagogical lives under `examples/` at the repo root and is
 deliberately kept terse and free of `noxuslab` imports.
 """
 
+# Keep the literal in lockstep with `pyproject.toml::project.version`.
+# `tests/test_dx.py::test_version_consistent_across_sources` enforces
+# parity. The pattern is intentional: reading from
+# `importlib.metadata` would break `pip install -e .` after every
+# bump (the installed .dist-info is created once at install time and
+# does not refresh when pyproject changes).
 __version__ = "0.15.0"
 
 from .helpers.client import make_client
