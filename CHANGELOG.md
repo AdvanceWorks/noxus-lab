@@ -5,6 +5,17 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.15.1] - 2026-05-21
+
+### Fixed
+- **Wheel no longer carries duplicate `templates/` entries.** The
+  previous build doubled every file under `noxuslab/templates/`
+  (`packages = [...]` plus `force-include`), which made PyPI reject
+  the upload with `400 Duplicate filename in local headers`. The
+  wheel target now relies on `packages` for the regular tree and
+  declares the template dotfiles (`.env.example`, `.gitignore`,
+  `.pre-commit-config.yaml`, `.github/**`) via `artifacts`.
+
 ### Added
 - **PyPI distribution via Trusted Publishing.** The `release`
   workflow now publishes `noxuslab` to PyPI on every `v*.*.*` tag

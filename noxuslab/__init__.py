@@ -21,7 +21,7 @@ deliberately kept terse and free of `noxuslab` imports.
 # `importlib.metadata` would break `pip install -e .` after every
 # bump (the installed .dist-info is created once at install time and
 # does not refresh when pyproject changes).
-__version__ = "0.15.0"
+__version__ = "0.15.1"
 
 from .helpers.client import make_client
 from .helpers.workflow import find_workflow_id_by_name, push_workflow
