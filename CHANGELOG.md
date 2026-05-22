@@ -5,6 +5,35 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.0] - 2026-05-22
+
+### Changed
+- **`noxuslab init --multi-process` emits a new scaffold shape.**
+  Workspaces are materialised under `ws/<name>/` (not at the repo
+  root); scripts live under `bin/`; the dev runner, deployer and
+  `Makefile` all read from a generated `ws/__init__.py` registry
+  (`REGISTRY` of workflow names per workspace, `PREFIX` for the
+  platform-side workflow-name prefix). `pyproject.toml` and
+  `pyrightconfig.json` are no longer parameterised per workspace —
+  they hardcode `["ws"]` because the registry is the single source
+  of truth. This is a breaking change to downstream scaffold output:
+  existing repos scaffolded with 0.15.x keep working but new
+  `init --multi-process` runs produce a different tree. Repos can
+  bump their pin to `noxuslab>=0.16,<0.17` after migrating.
+- **`conftest.py` is now a template** (`conftest.py.tpl`) that pins
+  the supported `noxuslab` range to the current minor at scaffold
+  time, so a fresh repo fails fast if the installed `noxuslab` is
+  outside that range.
+
+### Added
+- **Repo-wide `.editorconfig` and `.gitattributes`** in the
+  multi-process template — LF + UTF-8 no-BOM everywhere, with
+  Python at 4 spaces, YAML / JSON / TOML / Markdown at 2, and a
+  literal tab for `Makefile`.
+- **`Makefile`** with `make help`, `make test`, `make check`,
+  `make fix`, `make run WF=…`, `make push WF=…`, and
+  `make deploy[-staging|-prod]`.
+
 ## [0.15.1] - 2026-05-21
 
 ### Fixed
@@ -593,7 +622,9 @@ and [Semantic Versioning](https://semver.org/).
 - Examples 01–07 covering build, run, KB, agent, async, introspect, pull demo.
 - CI, pre-commit, ruff strict, pyright config.
 
-[Unreleased]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.8.1...HEAD
+[Unreleased]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.0...HEAD
+[0.16.0]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.15.1...v0.16.0
+[0.15.1]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.15.0...v0.15.1
 [0.8.1]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.8.0...v0.8.1
 [0.8.0]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.7.1...v0.8.0
 [0.7.1]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.7.0...v0.7.1
