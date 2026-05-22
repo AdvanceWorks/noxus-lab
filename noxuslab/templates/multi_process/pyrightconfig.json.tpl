@@ -1,5 +1,5 @@
 {{
-  "include": [{workspace_includes}, "conftest.py"],
+  "include": ["ws", "bin", "conftest.py"],
   "exclude": [".venv", "build", "dist", "**/__pycache__", "**/test_fixtures"],
   "venvPath": ".",
   "venv": ".venv",

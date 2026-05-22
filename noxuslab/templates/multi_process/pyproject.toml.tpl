@@ -35,7 +35,7 @@ dev = [
 allow-direct-references = true
 
 [tool.hatch.build.targets.wheel]
-packages = [{workspace_packages}]
+packages = ["ws"]
 
 [tool.pytest.ini_options]
 minversion = "8.0"
@@ -43,18 +43,18 @@ addopts = [
   "-q",
   "--strict-markers",
   "--strict-config",
-{coverage_args}
+  "--cov=ws",
   "--cov-report=term-missing",
   "--cov-fail-under=70",
 ]
-testpaths = [{testpaths}]
+testpaths = ["ws"]
 markers = [
   "live: hits the live Azure OpenAI / Noxus backend (requires keys)",
 ]
 
 [tool.coverage.run]
 branch = true
-source = [{workspace_packages}]
+source = ["ws"]
 
 [tool.coverage.report]
 exclude_lines = [

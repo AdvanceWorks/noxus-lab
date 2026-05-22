@@ -1,8 +1,8 @@
 # Adding a new workspace (= a new process)
 
-Each workspace is one folder at the repo root. Folder names must be
+Each workspace is one folder under [ws/](../ws/). Folder names must be
 plain Python identifiers (`hr_requests`, not `01_hr_requests`) so that
-`<workspace>.classifier` is a valid import path.
+`ws.<workspace>.classifier` is a valid import path.
 
 ## the recipe
 
@@ -12,60 +12,76 @@ plain Python identifiers (`hr_requests`, not `01_hr_requests`) so that
        noxuslab init --multi-process --workspace <new_name> .
 
        # or copy an existing workspace as a starting point
-       cp -r <existing_workspace> <new_name>
+       cp -r ws/<existing_workspace> ws/<new_name>
 
-2. **Edit `<new_name>/README.md`:** record the process context, the
+2. **Edit `ws/<new_name>/README.md`:** record the process context, the
    label set, the open questions, and how a new contributor runs it
    locally. This is the entry point for anyone new to the process.
 
-3. **Edit `labels.py`:** replace `LABELS`, `REVIEW_LABELS`, and
-   `SYSTEM_PROMPT`. Pick labels whose first token is unique so the
-   model's first-token logprob is a clean confidence signal.
+3. **Edit `ws/<new_name>/labels.py`:** replace `LABELS`,
+   `REVIEW_LABELS`, and `SYSTEM_PROMPT`. Pick labels whose first
+   token is unique so the model's first-token logprob is a clean
+   confidence signal.
 
-4. **Replace `test_fixtures/`:** one `.txt` file per actionable label,
-   filename = expected label. The test
+4. **Replace `ws/<new_name>/test_fixtures/`:** one `.txt` file per
+   actionable label, filename = expected label. The test
    `test_test_fixtures_cover_every_actionable_label` will fail if you
    forget any.
 
-5. **Edit `classifier.py`:** update the imports
-   (`<existing_workspace>.labels` -> `<new_name>.labels`) and the
-   default `deployment` / `threshold`. The actual call to Azure OpenAI
-   lives in `noxuslab.classify` \u2014 never duplicate it.
+5. **Edit `ws/<new_name>/classifier.py`:** update the imports to
+   `ws.<new_name>.labels` and the default `deployment` / `threshold`.
+   The actual call to Azure OpenAI lives in `noxuslab.classify` —
+   never duplicate it.
 
-6. **Edit `workflows/*.py`:** rename the workflow on the Noxus side
-   (`name="<workspace>-..."` is the convention) and adjust the prompt
-   for any in-platform `TextGenerationNode`. Add more workflow files
-   as the process grows; one file = one workflow on the platform.
+6. **Edit `ws/<new_name>/workflows/*.py`:** name the workflow on the
+   Noxus side with this workspace's `PREFIX` (set in step 9). Adjust
+   the prompt for any in-platform `TextGenerationNode`. Add more
+   workflow files as the process grows; one file = one workflow.
 
-7. **Add agents under `agents/`** as the process needs them. One file
-   per agent. Naming convention: `<workspace>-<role>` on the platform.
+7. **Add agents under `ws/<new_name>/agents/`** as needed. One file
+   per agent. Naming convention: `<prefix>-<role>` on the platform.
 
-8. **Drop policy / spec documents under `knowledge/`** so the
-   knowledge bases backing this workspace's agents are version-
-   controlled.
+8. **Drop policy / spec documents under `ws/<new_name>/knowledge/`**
+   so the knowledge bases are version-controlled.
 
-9. **Wire the workspace into the build:**
-   - Add `"<new_name>"` to `pyproject.toml` (`[tool.hatch.build.targets.wheel] packages`,
-     `[tool.pytest.ini_options] testpaths`, `[tool.coverage.run] source`,
-     and `--cov=<new_name>` under `addopts`).
-   - Add `"<new_name>"` to `pyrightconfig.json` (`include`).
+9. **Wire the workspace into the registry:** add it to
+   [ws/__init__.py](../ws/__init__.py):
 
-10. **Add a row** for the new workspace in the top-level
-    [README.md](../README.md).
+       REGISTRY["<new_name>"] = ("workflow_a", "workflow_b", ...)
+       PREFIX["<new_name>"]   = "<your-prefix>"
 
-11. **Run the test suite:**
+   Everything else (the Makefile, `bin/dev.py`, `bin/deploy.py`)
+   reads from there.
 
-        pytest <new_name>
+10. **Add the per-workspace API key** in
+    [.env.example](../.env.example):
 
-    New modules ship with at least one offline test.
+        NOXUS_API_KEY_<NEW_NAME>=...
+
+    Plus the same key (with the real value) in `.env.staging` and
+    `.env.prod`.
+
+11. **Add a row** for the new workspace in
+    [README.md](../README.md) and [AGENTS.md](../AGENTS.md).
+
+12. **Run the test suite:**
+
+        make test
+
+    New modules ship with at least one offline test. Coverage gate
+    is 70%.
 
 ## what NOT to do
 
-- Do not import one workspace from another. Workspaces are independent.
-  If they share logic, promote it to `noxuslab` upstream and update
-  the `noxuslab` dependency in `pyproject.toml`.
+- Do not import one workspace from another. Workspaces are
+  independent. If they share logic, promote it to `noxuslab`
+  upstream and bump the dependency in [pyproject.toml](../pyproject.toml).
 - Do not put live Azure / Noxus credentials in tests. The
-  `fake_azure_client` fixture from the top-level `conftest.py` is the
-  convention.
-- Do not skip the local `README.md` \u2014 it is the only place a
+  `fake_azure_client` fixture from the top-level
+  [conftest.py](../conftest.py) is the convention.
+- Do not skip the local `README.md` — it is the only place a
   workspace's context, label set, and open questions are recorded.
+- Do not rename the workflow's `name=...` on the platform once it
+  is live: `noxuslab.push_workflow` matches by name, so a rename
+  creates a duplicate. Folder names and platform names are decoupled
+  on purpose — see `PREFIX` in [ws/__init__.py](../ws/__init__.py).

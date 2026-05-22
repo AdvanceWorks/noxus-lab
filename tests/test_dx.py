@@ -47,21 +47,31 @@ def test_init_multi_process_scaffolds(tmp_path: Path):
     target = tmp_path / "acme_processes"
     rc = main(["init", "--multi-process", "--no-interactive", str(target)])
     assert rc == 0
-    # Default workspace = one folder named `example_workspace`, no nesting.
-    assert (target / "example_workspace" / "__init__.py").is_file()
-    assert (target / "example_workspace" / "classifier.py").is_file()
-    assert (target / "example_workspace" / "labels.py").is_file()
-    assert (target / "example_workspace" / "tests" / "test_classifier.py").is_file()
-    assert (target / "example_workspace" / "test_fixtures" / "README.md").is_file()
-    assert (target / "example_workspace" / "agents" / "README.md").is_file()
-    assert (target / "example_workspace" / "knowledge" / "README.md").is_file()
-    assert (target / "example_workspace" / "workflows" / "classify.py").is_file()
+    # Default workspace lives under `ws/example_workspace/`.
+    ws = target / "ws" / "example_workspace"
+    assert (ws / "__init__.py").is_file()
+    assert (ws / "classifier.py").is_file()
+    assert (ws / "labels.py").is_file()
+    assert (ws / "tests" / "test_classifier.py").is_file()
+    assert (ws / "test_fixtures" / "README.md").is_file()
+    assert (ws / "agents" / "README.md").is_file()
+    assert (ws / "knowledge" / "README.md").is_file()
+    assert (ws / "workflows" / "classify.py").is_file()
+    # Single source of truth for workspaces + bin entry points.
+    registry = (target / "ws" / "__init__.py").read_text(encoding="utf-8")
+    assert "REGISTRY" in registry and '"example_workspace"' in registry
+    assert "PREFIX" in registry
+    assert (target / "bin" / "dev.py").is_file()
+    assert (target / "bin" / "deploy.py").is_file()
+    assert (target / "Makefile").is_file()
     assert (target / "conftest.py").is_file()
     assert (target / "docs" / "architecture.md").is_file()
     assert (target / "docs" / "adding_a_workspace.md").is_file()
     assert (target / ".github" / "workflows" / "ci.yml").is_file()
     assert (target / ".env.example").is_file()
     assert (target / ".noxuslab-template-version").is_file()
+    assert (target / ".editorconfig").is_file()
+    assert (target / ".gitattributes").is_file()
     # No infrastructure code copied locally
     assert not (target / "shared").exists()
     assert not (target / "processes").exists()
@@ -70,8 +80,9 @@ def test_init_multi_process_scaffolds(tmp_path: Path):
     assert not (target / "README.md.tpl").exists()
     assert (target / "pyproject.toml").is_file()
     assert not (target / "pyproject.toml.tpl").exists()
+    assert not (target / "conftest.py.tpl").exists()
     # The classifier imports the primitive from noxuslab, not a local copy
-    classifier = (target / "example_workspace" / "classifier.py").read_text(encoding="utf-8")
+    classifier = (ws / "classifier.py").read_text(encoding="utf-8")
     assert "from noxuslab.classify import" in classifier
     assert "from example_workspace.labels" in classifier
 
@@ -82,11 +93,17 @@ def test_init_multi_process_renders_template_vars(tmp_path: Path):
     assert rc == 0
     pyproj = (target / "pyproject.toml").read_text(encoding="utf-8")
     assert 'name = "acme_processes"' in pyproj
-    assert '"example_workspace"' in pyproj
+    # pyproject is hardcoded to package `ws` (single source of truth);
+    # individual workspace names appear only in `ws/__init__.py`.
+    assert 'packages = ["ws"]' in pyproj
     readme = (target / "README.md").read_text(encoding="utf-8")
     assert "# acme_processes" in readme
     assert "{project_name}" not in readme
     assert "{version}" not in readme
+    # conftest.py rendered with the version range.
+    conftest = (target / "conftest.py").read_text(encoding="utf-8")
+    assert "{noxuslab_min_tuple}" not in conftest
+    assert "{noxuslab_max_tuple}" not in conftest
 
 
 def test_init_multi_process_with_custom_workspaces(tmp_path: Path):
@@ -104,16 +121,18 @@ def test_init_multi_process_with_custom_workspaces(tmp_path: Path):
         ]
     )
     assert rc == 0
-    assert (target / "hr_requests" / "classifier.py").is_file()
-    assert (target / "cf_orders" / "classifier.py").is_file()
+    assert (target / "ws" / "hr_requests" / "classifier.py").is_file()
+    assert (target / "ws" / "cf_orders" / "classifier.py").is_file()
     # Placeholders substituted in identifiers and module paths
-    classifier = (target / "hr_requests" / "classifier.py").read_text(encoding="utf-8")
+    classifier = (target / "ws" / "hr_requests" / "classifier.py").read_text(encoding="utf-8")
     assert "from hr_requests.labels" in classifier
     assert "__workspace__" not in classifier
+    # Workspace names show up in the registry, not in pyproject.
+    registry = (target / "ws" / "__init__.py").read_text(encoding="utf-8")
+    assert '"hr_requests"' in registry and '"cf_orders"' in registry
     pyproj = (target / "pyproject.toml").read_text(encoding="utf-8")
-    assert '"hr_requests"' in pyproj and '"cf_orders"' in pyproj
-    assert '"--cov=hr_requests"' in pyproj
-    assert '"--cov=cf_orders"' in pyproj
+    assert 'packages = ["ws"]' in pyproj
+    assert '"--cov=ws"' in pyproj
 
 
 def test_init_multi_process_into_git_only_dir(tmp_path: Path):
@@ -123,7 +142,7 @@ def test_init_multi_process_into_git_only_dir(tmp_path: Path):
     (target / ".git" / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
     rc = main(["init", "--multi-process", "--no-interactive", str(target)])
     assert rc == 0
-    assert (target / "example_workspace" / "classifier.py").is_file()
+    assert (target / "ws" / "example_workspace" / "classifier.py").is_file()
 
 
 def test_init_multi_process_rejects_invalid_workspace_name(tmp_path: Path, capsys):

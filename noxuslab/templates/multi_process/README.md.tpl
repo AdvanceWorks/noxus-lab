@@ -3,11 +3,13 @@
 A multi-workspace automation repository scaffolded by
 `noxuslab init --multi-process` (template version `{version}`).
 
-Each top-level folder is **one workspace on the Noxus platform = one
-end-to-end process**. Inside each workspace folder live the labels,
-classifier, workflows, agents, knowledge sources, fixtures, and tests
-for that one process. Workspaces are independent; they never import
-from each other.
+Each subfolder of [`ws/`](ws/) is **one workspace on the Noxus
+platform = one end-to-end process**. Inside each workspace folder live
+the labels, classifier, workflows, agents, knowledge sources,
+fixtures, and tests for that one process. Workspaces are independent;
+they never import from each other. The single source of truth for
+which workspaces exist and which workflows they ship is
+[`ws/__init__.py`](ws/__init__.py).
 
 The repo carries **no infrastructure code of its own** — the Azure
 OpenAI client wrapper, the classification primitive, the test fixture
@@ -38,16 +40,16 @@ imported from there. New repos stay tiny by design.
 
 See [docs/adding_a_workspace.md](docs/adding_a_workspace.md). The short version:
 
-1. `noxuslab init --multi-process --workspace <new_name> .` (or `cp -r <existing> <new_name>`)
-2. Replace the labels in `labels.py` and the prompt
-3. Replace the fixtures under `test_fixtures/`
-4. `pytest <new_name>` — green before commit
-5. Add a row in this README, in `pyproject.toml` (`packages`, `--cov`, `testpaths`), and in `pyrightconfig.json` (`include`)
+1. `noxuslab init --multi-process --workspace <new_name> .` (or `cp -r ws/<existing> ws/<new_name>`)
+2. Replace the labels in `ws/<new_name>/labels.py` and the prompt
+3. Replace the fixtures under `ws/<new_name>/test_fixtures/`
+4. Add the workspace to [`ws/__init__.py`](ws/__init__.py) (`REGISTRY` + `PREFIX`)
+5. `make test` — green before commit
+6. Add a row in this README
 
 ## verify
 
-    ruff check . && ruff format --check .
-    pyright
-    pytest
+    make check       # ruff + ruff format
+    make test        # pytest with coverage gate
 
 CI mirrors the same on every push.

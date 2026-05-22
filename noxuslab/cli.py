@@ -242,9 +242,9 @@ def _validate_workspace_name(name: str) -> str:
 
 
 def _scaffold_multi_process(target: Path, workspaces: list[str] | None = None) -> None:
-    """Multi-workspace layout: <workspace>/... + conftest + docs.
+    """Multi-workspace layout: `ws/<workspace>/...` + bin/ + conftest + docs.
 
-    Each workspace folder is one workspace on the Noxus platform AND
+    Each subfolder of `ws/` is one workspace on the Noxus platform AND
     one end-to-end process (labels, classifier, workflows, agents,
     knowledge, fixtures, tests). The repo carries no infrastructure
     code: the Azure client wrapper, the classification primitive and
@@ -252,6 +252,10 @@ def _scaffold_multi_process(target: Path, workspaces: list[str] | None = None) -
     workspaces are materialised from the bundled `_workspace_template`
     skeleton, with the `__workspace__` placeholder substituted in
     file contents and path components.
+
+    The single source of truth for which workspaces exist and what
+    workflow-name prefix they use on the platform is `ws/__init__.py`,
+    generated here from the requested workspace names.
     """
     src = Path(__file__).resolve().parent / "templates" / "multi_process"
     if not src.is_dir():
@@ -275,38 +279,81 @@ def _scaffold_multi_process(target: Path, workspaces: list[str] | None = None) -
         else:
             shutil.copy2(item, dest)
 
-    # Materialise each workspace from the skeleton.
+    # Materialise each workspace from the skeleton under `ws/<name>/`.
+    ws_root = target / "ws"
+    ws_root.mkdir(parents=True, exist_ok=True)
     for workspace in names:
-        ws_dest = target / workspace
-        _copy_with_placeholders(workspace_template, ws_dest, workspace=workspace)
+        _copy_with_placeholders(workspace_template, ws_root / workspace, workspace=workspace)
+
+    # Generate the workspace registry (single source of truth).
+    _write_ws_registry(ws_root / "__init__.py", names)
 
     # Render top-level `*.tpl` files now that we know the workspace set.
     project_name = target.resolve().name
-    workspace_packages = ", ".join(f'"{w}"' for w in names)
-    coverage_args = "\n".join(f'  "--cov={w}",' for w in names)
-    testpaths = ", ".join(f'"{w}"' for w in names)
-    workspace_includes = ", ".join(f'"{w}"' for w in names)
     workspaces_table_rows = "\n".join(
-        f"| [{w}/]({w}/) | _(replace this with a one-line description)_ |" for w in names
+        f"| [ws/{w}/](ws/{w}/) | _(replace this with a one-line description)_ |" for w in names
     )
     workspaces_table = (
         "| Workspace | What it does |\n| --------- | ------------ |\n" + workspaces_table_rows
     )
 
+    # noxuslab version range for conftest.py: pin to the current
+    # minor; users can widen it on next bump.
+    cur = _parse_semver(__version__)
+    nxt = (cur[0], cur[1] + 1, 0)
+    noxuslab_min_tuple = f"{cur[0]}, {cur[1]}, {cur[2]}"
+    noxuslab_max_tuple = f"{nxt[0]}, {nxt[1]}, {nxt[2]}"
+
     for tpl in list(target.rglob("*.tpl")):
         rendered = tpl.read_text(encoding="utf-8").format(
             project_name=project_name,
             version=__version__,
-            workspace_packages=workspace_packages,
-            coverage_args=coverage_args,
-            testpaths=testpaths,
-            workspace_includes=workspace_includes,
             workspaces_table=workspaces_table,
+            noxuslab_min_tuple=noxuslab_min_tuple,
+            noxuslab_max_tuple=noxuslab_max_tuple,
         )
         tpl.with_suffix("").write_text(rendered, encoding="utf-8")
         tpl.unlink()
 
     (target / ".noxuslab-template-version").write_text(__version__ + "\n", encoding="utf-8")
+
+
+def _parse_semver(v: str) -> tuple[int, int, int]:
+    parts = v.split("+", 1)[0].split(".")[:3]
+    parsed = tuple(int(p) for p in parts) + (0,) * (3 - len(parts))
+    return parsed[0], parsed[1], parsed[2]
+
+
+def _write_ws_registry(path: Path, names: list[str]) -> None:
+    """Write `ws/__init__.py` with REGISTRY and PREFIX entries.
+
+    Each workspace starts with an empty workflow tuple. Bump as you
+    add real workflows. PREFIX defaults to the workspace name; rename
+    on the platform side if needed (folder name and platform name are
+    decoupled).
+    """
+    lines = [
+        '"""Workspaces in this repo.',
+        "",
+        "Single source of truth for which workspaces exist, which workflows",
+        "they ship, and what name prefix they use on the Noxus platform.",
+        "The dev runner (`bin/dev.py`), the deployer (`bin/deploy.py`) and",
+        "the `Makefile` all read from here.",
+        '"""',
+        "",
+        "from __future__ import annotations",
+        "",
+        "REGISTRY: dict[str, tuple[str, ...]] = {",
+    ]
+    lines.extend(f'    "{n}": (),' for n in names)
+    lines.append("}")
+    lines.append("")
+    lines.append("PREFIX: dict[str, str] = {")
+    lines.extend(f'    "{n}": "{n}",' for n in names)
+    lines.append("}")
+    lines.append("")
+    lines.append('__all__ = ["REGISTRY", "PREFIX"]')
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
 def _copy_with_placeholders(src: Path, dest: Path, *, workspace: str) -> None:

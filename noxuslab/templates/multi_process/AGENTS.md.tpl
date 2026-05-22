@@ -12,11 +12,15 @@ this file records only what is specific to `{project_name}`.
 
 ## Shape
 
-One top-level folder = one workspace on the Noxus platform = one
-end-to-end process. Inside each workspace folder live the labels,
+Each subfolder of `ws/` is one workspace on the Noxus platform =
+one end-to-end process. Inside each workspace folder live the labels,
 classifier, workflows, agents, knowledge sources, fixtures, and tests
 for that one process. Workspaces are independent; they never import
 from each other.
+
+The single source of truth for which workspaces exist and which
+workflows they ship is [`ws/__init__.py`](ws/__init__.py) (`REGISTRY`
+and `PREFIX`).
 
 Workspaces in this repo:
 
