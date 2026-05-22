@@ -23,8 +23,26 @@ from the git repo:
 
     pip install git+https://github.com/AdvanceWorks/noxus-lab.git@<ref>
 
-where `<ref>` is a tag (`v0.15.0`), branch (`main`), or commit SHA.
+where `<ref>` is a tag (`v0.16.0`), branch (`main`), or commit SHA.
 See [RELEASING.md](RELEASING.md) for the release flow.
+
+## multi-process scaffold
+
+For repos that automate several end-to-end business processes from
+a single codebase (one Noxus workspace per process), use
+`noxuslab init --multi-process`:
+
+    noxuslab init --multi-process --workspace gbe --workspace ausencias my-repo
+
+The scaffold materialises each workspace under `ws/<name>/` and
+emits a generated `ws/__init__.py` (`REGISTRY` + `PREFIX`) as the
+single source of truth for which workspaces exist and what prefix
+they use on the platform. A `Makefile` and the `bin/dev.py` /
+`bin/deploy.py` runners read from there, so adding a new workspace
+is a one-liner. See [docs/adding_a_workspace.md] in the scaffolded
+repo for the full recipe; the [`noxus-ctt`](https://github.com/AdvanceWorks/noxus-ctt)
+repo is a complete reference of what the layout looks like in
+practice.
 
 ## one cheat sheet
 
