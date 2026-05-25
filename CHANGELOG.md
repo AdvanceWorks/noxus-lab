@@ -5,6 +5,21 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.2] - 2026-05-25
+
+### Added
+- **`noxuslab.scrub` — runtime PII scrubber for PT-PT identifiers.**
+  Promotes noxus-ctt's `ws.gbe.pii` (item 3.e). Exports
+  `PATTERN_SOURCES` (ordered `(label, regex_source)` tuple ready
+  for sandbox-side embedding) and `scrub_pii(text, *,
+  placeholders=None)` which replaces IBAN PT50, NISS, email,
+  Portuguese mobile, beneficiary, and NIF matches with short
+  opaque tags (`[IBAN]`, `[NIF]`, …). Order is intentional: NISS
+  (11 digits) runs before NIF (9 digits) so an NISS isn't
+  truncated. `example.invalid` emails are skipped so previously
+  scrubbed fixtures are a fixed point. Re-exported from the
+  top-level package for ergonomic use.
+
 ## [0.16.1] - 2026-05-25
 
 ### Added
@@ -652,7 +667,8 @@ and [Semantic Versioning](https://semver.org/).
 - Examples 01–07 covering build, run, KB, agent, async, introspect, pull demo.
 - CI, pre-commit, ruff strict, pyright config.
 
-[Unreleased]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.1...HEAD
+[Unreleased]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.2...HEAD
+[0.16.2]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.15.1...v0.16.0
 [0.15.1]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.15.0...v0.15.1
