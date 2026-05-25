@@ -5,6 +5,14 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+- **Pin `starlette>=1.0.1` to dodge PYSEC-2026-161.** The vulnerable
+  1.0.0 line was pulled in transitively through `fastapi` (via
+  `noxus-sdk`) and `mcp`. The pin lives in `[project] dependencies`
+  so downstream `pip install noxuslab` benefits directly; the pin
+  can come out once the upstream chain stops resolving back to
+  1.0.0.
+
 ## [0.16.0] - 2026-05-22
 
 ### Changed

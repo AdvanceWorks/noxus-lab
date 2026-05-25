@@ -25,6 +25,11 @@ dependencies = [
   "noxus-sdk>=0.5.0",
   "python-dotenv>=1.0.0",
   "openai>=1.40.0",
+  # starlette is transitive (fastapi <- noxus-sdk, and mcp). Pin to
+  # the patched line because 1.0.0 carries PYSEC-2026-161. Drop the
+  # pin once the upstream chain (fastapi/mcp) refreshes to a release
+  # that doesn't resolve back to 1.0.0.
+  "starlette>=1.0.1",
 ]
 
 [project.optional-dependencies]
