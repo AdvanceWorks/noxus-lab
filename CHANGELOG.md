@@ -18,6 +18,12 @@ and [Semantic Versioning](https://semver.org/).
   selects and reorders up to ``k`` items. Pure stdlib, runs
   unchanged in the Noxus sandbox. Re-exported from the top-level
   package for ergonomic use from workflow build files.
+- **`noxuslab.testing.read_node_schemas`.** New helper that exec's
+  a code-node template and returns ``(INPUT_SCHEMA, OUTPUT_SCHEMA)``
+  with full validation (both present, tuple of non-empty strings,
+  no duplicates). Promoted from noxus-ctt's local
+  ``read_node_schemas`` so every downstream repo can run the same
+  boundary check without copy-pasting the exec dance.
 
 ### Fixed
 - **Pin `starlette>=1.0.1` to dodge PYSEC-2026-161.** The vulnerable

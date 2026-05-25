@@ -89,3 +89,37 @@ def exec_code_node(template: str, inputs: dict[str, Any]) -> dict[str, Any]:
     except KeyError as exc:
         raise KeyError("code-node template defines no top-level `main(inputs)` function") from exc
     return main(inputs)
+
+
+def read_node_schemas(template: str) -> tuple[tuple[str, ...], tuple[str, ...]]:
+    """Exec ``template`` and return ``(INPUT_SCHEMA, OUTPUT_SCHEMA)``.
+
+    Convention: every well-behaved code-node template declares two
+    top-level tuples listing the input keys it reads from ``inputs``
+    and the output keys its ``main`` is expected to return. This helper
+    pulls them out for boundary tests — one test loop per repo can
+    assert that every shipped template has well-formed schemas and that
+    ``main(inputs)`` returns exactly the declared keys.
+
+    Validation rules (raise on violation):
+      - both ``INPUT_SCHEMA`` and ``OUTPUT_SCHEMA`` must be defined,
+      - each must be a ``tuple`` of non-empty ``str``,
+      - duplicates are not allowed.
+
+    Raises:
+        ValueError: if either constant is missing or contains duplicates.
+        TypeError:  if either constant is not a tuple of non-empty strings.
+    """
+    ns: dict[str, Any] = {}
+    exec(compile(template, "<schema-probe>", "exec"), ns)  # noqa: S102 — repo-owned template
+    out: list[tuple[str, ...]] = []
+    for name in ("INPUT_SCHEMA", "OUTPUT_SCHEMA"):
+        if name not in ns:
+            raise ValueError(f"template missing {name}")
+        val = ns[name]
+        if not isinstance(val, tuple) or not all(isinstance(k, str) and k for k in val):
+            raise TypeError(f"{name} must be a tuple of non-empty strings, got {val!r}")
+        if len(set(val)) != len(val):
+            raise ValueError(f"{name} contains duplicate keys: {val!r}")
+        out.append(val)
+    return out[0], out[1]
