@@ -5,6 +5,13 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **PEP 561 `py.typed` marker.** `noxuslab` now ships
+  `noxuslab/py.typed`, so downstream type checkers (`mypy`,
+  `pyright`) consume the inline type hints in the package instead
+  of treating it as untyped. Verified the marker lands in the
+  built wheel.
+
 ### Fixed
 - **Pin `starlette>=1.0.1` to dodge PYSEC-2026-161.** The vulnerable
   1.0.0 line was pulled in transitively through `fastapi` (via
