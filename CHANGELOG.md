@@ -11,6 +11,13 @@ and [Semantic Versioning](https://semver.org/).
   `pyright`) consume the inline type hints in the package instead
   of treating it as untyped. Verified the marker lands in the
   built wheel.
+- **`noxuslab.few_shot` — deterministic few-shot picker.** Promotes
+  the FNV-1a-seeded picker first written in noxus-ctt
+  (`ws/gbe/few_shot.py`). `FewShotExample(text, label)` is the
+  frozen pair; `pick_examples(pool, *, seed, k)` deterministically
+  selects and reorders up to ``k`` items. Pure stdlib, runs
+  unchanged in the Noxus sandbox. Re-exported from the top-level
+  package for ergonomic use from workflow build files.
 
 ### Fixed
 - **Pin `starlette>=1.0.1` to dodge PYSEC-2026-161.** The vulnerable

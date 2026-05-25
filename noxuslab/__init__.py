@@ -23,11 +23,14 @@ deliberately kept terse and free of `noxuslab` imports.
 # does not refresh when pyproject changes).
 __version__ = "0.16.0"
 
+from .few_shot import FewShotExample, pick_examples
 from .helpers.client import make_client
 from .helpers.workflow import find_workflow_id_by_name, push_workflow
 
 __all__ = [
+    "FewShotExample",
     "find_workflow_id_by_name",
     "make_client",
+    "pick_examples",
     "push_workflow",
 ]
