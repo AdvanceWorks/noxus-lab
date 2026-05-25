@@ -5,6 +5,8 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.16.1] - 2026-05-25
+
 ### Added
 - **PEP 561 `py.typed` marker.** `noxuslab` now ships
   `noxuslab/py.typed`, so downstream type checkers (`mypy`,
@@ -650,7 +652,8 @@ and [Semantic Versioning](https://semver.org/).
 - Examples 01–07 covering build, run, KB, agent, async, introspect, pull demo.
 - CI, pre-commit, ruff strict, pyright config.
 
-[Unreleased]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.0...HEAD
+[Unreleased]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.1...HEAD
+[0.16.1]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.0...v0.16.1
 [0.16.0]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.15.1...v0.16.0
 [0.15.1]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.15.0...v0.15.1
 [0.8.1]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.8.0...v0.8.1
