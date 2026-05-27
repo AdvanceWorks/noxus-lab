@@ -23,7 +23,7 @@ from the git repo:
 
     pip install git+https://github.com/AdvanceWorks/noxus-lab.git@<ref>
 
-where `<ref>` is a tag (`v0.16.2`), branch (`main`), or commit SHA.
+where `<ref>` is a tag (`v0.16.3`), branch (`main`), or commit SHA.
 See [RELEASING.md](RELEASING.md) for the release flow.
 
 ## multi-process scaffold

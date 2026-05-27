@@ -21,7 +21,7 @@ deliberately kept terse and free of `noxuslab` imports.
 # `importlib.metadata` would break `pip install -e .` after every
 # bump (the installed .dist-info is created once at install time and
 # does not refresh when pyproject changes).
-__version__ = "0.16.2"
+__version__ = "0.16.3"
 
 from .codegen import llm_node_code
 from .few_shot import FewShotExample, pick_examples

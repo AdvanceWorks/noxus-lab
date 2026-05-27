@@ -199,9 +199,11 @@ def test_llm_node_code_missing_placeholder_renders_empty(monkeypatch: pytest.Mon
         def __init__(self, *, api_key: str) -> None:
             self.chat = SimpleNamespace(
                 completions=SimpleNamespace(
-                    create=lambda **kw: captured.update(kw)
-                    or SimpleNamespace(
-                        choices=[SimpleNamespace(message=SimpleNamespace(content=""))]
+                    create=lambda **kw: (
+                        captured.update(kw)
+                        or SimpleNamespace(
+                            choices=[SimpleNamespace(message=SimpleNamespace(content=""))]
+                        )
                     ),
                 ),
             )
