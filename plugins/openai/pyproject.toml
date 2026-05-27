@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "Noxus plugin that exposes OpenAI chat completions as a first-class node."
 readme = "README.md"
 license = { text = "MIT" }
-authors = [{ name = "Falnoa" }]
+authors = [{ name = "AdvanceWorks" }]
 requires-python = ">=3.11"
 dependencies = [
     "noxus-sdk>=0.5.0",
