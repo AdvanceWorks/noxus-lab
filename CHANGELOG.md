@@ -5,6 +5,18 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Removed
+- **`plugins/openai/` and `.github/workflows/plugin-openai-ci.yml`.**
+  The plugin was scaffolded in 0.16.3 as a multi-tenant alternative to
+  the `llm_node_code` code-node template, but no downstream tenant
+  ended up using it: `noxus-ctt` ships 7 GBE workflows that all
+  resolved OpenAI calls via `llm_node_code` and the platform's
+  `TextGenerationNode` is still the planned long-term home once the
+  tenant LLM provider integration lands. Keeping the plugin around
+  meant two parallel ways to call OpenAI with zero consumers for the
+  plugin path. Removed to cut surface area; can be re-introduced from
+  git history if a real multi-tenant case appears.
+
 ## [0.16.3] - 2026-05-27
 
 ### Added
