@@ -6,6 +6,19 @@ and [Semantic Versioning](https://semver.org/).
 ## [Unreleased]
 
 ### Added
+- **`plugins/openai/` — first Noxus platform plugin
+  (`noxus_plugin_openai`).** Standalone, hatchling-built distribution
+  living under `plugins/openai/` with its own `pyproject.toml`,
+  CHANGELOG, and CI workflow
+  (`.github/workflows/plugin-openai-ci.yml`, path-filtered to
+  `plugins/openai/**`). Ships an `OpenAIIntegration` plus
+  `OpenAIChat` and `OpenAIClassify` nodes; the classifier snaps the
+  model's reply to the closest declared label (exact case-insensitive
+  → substring → optional fallback) so noisy completions still route
+  correctly. Built as the proof-of-concept that CTT-QUA accepts custom
+  plugin uploads — unblocks packaging GoContact, IOS, and the generic
+  LLM router as proper plugins instead of code-node templates. 13
+  offline tests, ruff-clean, sdist 8 KB.
 - **`noxuslab.canvas` — reusable canvas layout helpers.** Promotes the
   `place`, `add_sticky`, palette colours (`BLUE`, `GREY`, `AMBER`) and
   grid constants (`COL_W`, `ROW_H`, `STICKY_Y`) first written in
