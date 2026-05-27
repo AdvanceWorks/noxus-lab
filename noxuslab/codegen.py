@@ -25,20 +25,66 @@ def llm_node_code(
     template: str,
     model: str = "gpt-4o",
     temperature: float = 0.0,
+    *,
+    azure: bool = False,
+    azure_endpoint: str = "",
+    azure_api_version: str = "2024-12-01-preview",
+    max_completion_tokens: int = 4096,
 ) -> str:
     """Render a ``CodeExecutionV3Node`` template that replaces ``TextGenerationNode``.
 
     The generated code substitutes ``((var_name))`` placeholders from
-    ``inputs``, calls OpenAI with the substituted prompt, and returns
-    ``{"text_output": response_text}``.
+    ``inputs``, calls OpenAI (or Azure OpenAI) with the substituted
+    prompt, and returns ``{"text_output": response_text}``.
 
     Use this when the target tenant has no LLM provider integration
     enabled (``TextGenerationNode`` rejects every model with
     ``400 Selected models are not enabled``). The required inputs of
     the resulting code node are every ``((var))`` referenced in
-    ``template`` plus an extra ``openai_key`` input. Wire that input
-    from the workflow runner.
+    ``template`` plus a credential input — ``openai_key`` for the
+    OpenAI branch, ``azure_key`` for the Azure branch.
+
+    For ``azure=True``, ``model`` is the **deployment name** in the
+    Azure resource (not the model id), ``azure_endpoint`` is the
+    resource URL (e.g. ``https://my-aoai.openai.azure.com/``), and
+    ``max_completion_tokens`` replaces ``max_tokens`` (required by the
+    gpt-5 / o-series models, which also reject any ``temperature``
+    override — so the Azure branch sends none).
     """
+    if azure:
+        if not azure_endpoint:
+            raise ValueError("azure_endpoint required when azure=True")
+        return textwrap.dedent(
+            f"""
+            import re
+            from openai import AzureOpenAI
+
+            TEMPLATE = {template!r}
+            DEPLOYMENT = {model!r}
+            ENDPOINT = {azure_endpoint!r}
+            API_VERSION = {azure_api_version!r}
+            MAX_COMPLETION_TOKENS = {max_completion_tokens!r}
+
+
+            def main(inputs: dict) -> dict:
+                prompt = re.sub(
+                    r"\\(\\(([^)]+)\\)\\)",
+                    lambda m: str(inputs.get(m.group(1), "")),
+                    TEMPLATE,
+                )
+                client = AzureOpenAI(
+                    api_key=inputs["azure_key"],
+                    azure_endpoint=ENDPOINT,
+                    api_version=API_VERSION,
+                )
+                resp = client.chat.completions.create(
+                    model=DEPLOYMENT,
+                    messages=[{{"role": "user", "content": prompt}}],
+                    max_completion_tokens=MAX_COMPLETION_TOKENS,
+                )
+                return {{"text_output": resp.choices[0].message.content}}
+            """
+        )
     return textwrap.dedent(
         f"""
         import re

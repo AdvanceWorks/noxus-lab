@@ -5,6 +5,24 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.17.0] - 2026-05-27
+
+### Added
+- **`llm_node_code(..., azure=True)` — Azure OpenAI variant of the
+  code-node template.** Generates a `CodeExecutionV3Node` that calls
+  `openai.AzureOpenAI` instead of `openai.OpenAI`, reading the key
+  from an `azure_key` workflow input and baking the endpoint,
+  deployment name, and API version at codegen time. Sends
+  `max_completion_tokens` (default 4096) instead of `max_tokens`, and
+  omits the `temperature` knob entirely — both are requirements of
+  the gpt-5 / o-series models that Azure OpenAI's recent deployments
+  default to. The OpenAI branch (`azure=False`, the default) is
+  unchanged. Raises `ValueError` if `azure=True` is passed without an
+  `azure_endpoint`. Four new offline tests in
+  `tests/test_llm_node_code.py` (exec the generated module against a
+  hand-rolled fake `AzureOpenAI` class — no network, no `openai`
+  monkey-patching).
+
 ### Removed
 - **`plugins/openai/` and `.github/workflows/plugin-openai-ci.yml`.**
   The plugin was scaffolded in 0.16.3 as a multi-tenant alternative to
@@ -714,6 +732,7 @@ and [Semantic Versioning](https://semver.org/).
 - CI, pre-commit, ruff strict, pyright config.
 
 [Unreleased]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.3...HEAD
+[0.17.0]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.3...v0.17.0
 [0.16.3]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.2...v0.16.3
 [0.16.2]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.1...v0.16.2
 [0.16.1]: https://github.com/AdvanceWorks/noxus-lab/compare/v0.16.0...v0.16.1
