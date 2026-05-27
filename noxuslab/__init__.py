@@ -23,16 +23,19 @@ deliberately kept terse and free of `noxuslab` imports.
 # does not refresh when pyproject changes).
 __version__ = "0.16.2"
 
+from .codegen import llm_node_code
 from .few_shot import FewShotExample, pick_examples
 from .helpers.client import make_client
-from .helpers.workflow import find_workflow_id_by_name, push_workflow
+from .helpers.workflow import find_workflow_id_by_name, mk, push_workflow
 from .scrub import PATTERN_SOURCES, scrub_pii
 
 __all__ = [
     "PATTERN_SOURCES",
     "FewShotExample",
     "find_workflow_id_by_name",
+    "llm_node_code",
     "make_client",
+    "mk",
     "pick_examples",
     "push_workflow",
     "scrub_pii",

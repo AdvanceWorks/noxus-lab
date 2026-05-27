@@ -13,11 +13,58 @@ so the file is traceable back to its origin.
 import json
 import keyword
 import re
+import textwrap
 from datetime import datetime, timezone
 from typing import Any
 
 CONFIG_INLINE_LIMIT = 80
 """Above this many chars (repr length) a config value is hoisted to a top var."""
+
+
+def llm_node_code(
+    template: str,
+    model: str = "gpt-4o",
+    temperature: float = 0.0,
+) -> str:
+    """Render a ``CodeExecutionV3Node`` template that replaces ``TextGenerationNode``.
+
+    The generated code substitutes ``((var_name))`` placeholders from
+    ``inputs``, calls OpenAI with the substituted prompt, and returns
+    ``{"text_output": response_text}``.
+
+    Use this when the target tenant has no LLM provider integration
+    enabled (``TextGenerationNode`` rejects every model with
+    ``400 Selected models are not enabled``). The required inputs of
+    the resulting code node are every ``((var))`` referenced in
+    ``template`` plus an extra ``openai_key`` input. Wire that input
+    from the workflow runner.
+    """
+    return textwrap.dedent(
+        f"""
+        import re
+        from openai import OpenAI
+
+        TEMPLATE = {template!r}
+        MODEL = {model!r}
+        TEMPERATURE = {temperature!r}
+
+
+        def main(inputs: dict) -> dict:
+            prompt = re.sub(
+                r"\\(\\(([^)]+)\\)\\)",
+                lambda m: str(inputs.get(m.group(1), "")),
+                TEMPLATE,
+            )
+            client = OpenAI(api_key=inputs["openai_key"])
+            resp = client.chat.completions.create(
+                model=MODEL,
+                messages=[{{"role": "user", "content": prompt}}],
+                temperature=TEMPERATURE,
+            )
+            return {{"text_output": resp.choices[0].message.content}}
+        """
+    )
+
 
 SENTINEL_BEGIN = "# >>> noxuslab:generated >>>"
 SENTINEL_END = "# <<< noxuslab:generated <<<"

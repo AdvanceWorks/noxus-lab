@@ -5,6 +5,25 @@ and [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+- **`noxuslab.canvas` — reusable canvas layout helpers.** Promotes the
+  `place`, `add_sticky`, palette colours (`BLUE`, `GREY`, `AMBER`) and
+  grid constants (`COL_W`, `ROW_H`, `STICKY_Y`) first written in
+  `noxus-ctt`. The palette is now an explicit argument so any workspace
+  can ship its own stage taxonomy while sharing one set of layout
+  primitives.
+- **`noxuslab.mk` — deep-copy `connector_config` quirk helper.**
+  Promoted from `noxus-ctt`. Defends against the SDK's shared
+  `NODE_TYPES` dict so two nodes of the same type never collide on
+  variable keys (the platform otherwise rejects the workflow with
+  `value return missing`). Re-exported from the top-level package.
+- **`noxuslab.llm_node_code` — codegen for an OpenAI-backed code node.**
+  Promoted from `noxus-ctt`. Renders a `CodeExecutionV3Node` template
+  that substitutes `((var))` placeholders and calls OpenAI, intended
+  as a drop-in replacement for `TextGenerationNode` in tenants that
+  have no LLM provider enabled. Re-exported from the top-level
+  package.
+
 ## [0.16.2] - 2026-05-25
 
 ### Added

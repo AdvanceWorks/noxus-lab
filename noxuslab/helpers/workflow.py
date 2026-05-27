@@ -8,11 +8,31 @@ Note: the SDK `client.workflows.list()` hardcodes `type=flow`. Because subflows
 use `type="sub_flow"`, we call the raw API endpoint so both types are found.
 """
 
-from typing import TYPE_CHECKING
+import copy
+from typing import TYPE_CHECKING, Any
 
 if TYPE_CHECKING:
     from noxus_sdk.client import Client
     from noxus_sdk.workflows import WorkflowDefinition
+
+
+def mk(node: Any) -> Any:
+    """Deep-copy ``connector_config`` so each node owns its variable keys.
+
+    The SDK stores ``connector_config`` by reference to the shared
+    ``NODE_TYPES`` dict, so every node of the same type otherwise mutates
+    the same dict and keys accumulate across nodes (the platform then
+    rejects the workflow with ``value return missing``). Calling ``mk(node)``
+    right after ``wf.node("X")`` defends against that.
+
+    Returns the node so calls can be chained.
+    """
+    node.connector_config = copy.deepcopy(node.connector_config)
+    for conn in node.connector_config.get("inputs", []) + node.connector_config.get("outputs", []):
+        if conn.get("type") in ("variable_connector", "variable_type_size_connector"):
+            conn["keys"] = []
+            conn["type_definitions"] = {}
+    return node
 
 
 def _list_all(client: "Client", page_size: int = 100) -> list:
